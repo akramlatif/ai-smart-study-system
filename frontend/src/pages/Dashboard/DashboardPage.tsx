@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import { WelcomeBanner } from './WelcomeBanner'
 import { QuickActionCards } from './QuickActionCards'
-import { CognitiveLoadChart } from './CognitiveLoadChart'
+import { StudyPlan } from './StudyPlan'
 import { RecentNodesPanel } from './RecentNodesPanel'
 import { SynthesisSuggestionsPanel } from './SynthesisSuggestionsPanel'
 import { ProgressOverviewCards } from './ProgressOverviewCards'
@@ -21,9 +21,9 @@ export function DashboardPage() {
       <WelcomeBanner />
       <ProgressOverviewCards metrics={metrics} />
       <QuickActionCards />
-      <div className="grid grid-cols-3 gap-6">
-        <div className="col-span-2">
-          <CognitiveLoadChart />
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="lg:col-span-2">
+          <StudyPlan />
           <RecentNodesPanel />
         </div>
         <div className="col-span-1">

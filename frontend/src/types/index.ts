@@ -8,7 +8,7 @@ export interface User {
 export interface AnswerOption {
   label: 'A' | 'B' | 'C' | 'D'
   text: string
-  is_correct: boolean
+  is_correct?: boolean
 }
 
 export interface QuizQuestion {
@@ -17,7 +17,6 @@ export interface QuizQuestion {
   difficulty: 'easy' | 'medium' | 'hard'
   question_text: string
   options?: AnswerOption[]
-  correct_answer: string
   explanation?: string
   hint?: string
   saved_for_review: boolean

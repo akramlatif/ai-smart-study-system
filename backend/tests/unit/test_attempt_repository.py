@@ -47,7 +47,7 @@ async def test_create_attempt_and_spaced_repetition(async_session):
     
     assert attempt.id is not None
     assert attempt.source_mode == "quiz"
-    assert attempt.review_interval_days == 6  # 1 -> 6 for correct in our simple logic
+    assert attempt.review_interval_days == 1  # first graded attempt
     assert attempt.next_review_at is not None
     assert attempt.next_review_at.replace(tzinfo=timezone.utc) > datetime.now(timezone.utc)
 
@@ -123,3 +123,33 @@ async def test_get_recent_attempts(async_session):
     
     recent = await repo.get_recent_attempts(user.id, limit=3)
     assert len(recent) == 3
+
+
+@pytest.mark.asyncio
+async def test_latest_answer_controls_schedule_and_access(async_session):
+    from app.models.quiz_question import QuizQuestion
+    from app.routers.quiz import owned_question
+    from fastapi import HTTPException
+
+    user = User(email="owner@test.org", name="Owner", hashed_password="unused")
+    async_session.add(user)
+    await async_session.flush()
+    session = StudySession(user_id=user.id)
+    async_session.add(session)
+    await async_session.flush()
+    question = QuizQuestion(session_id=session.id, question_type="short_answer",
+                            difficulty="easy", question_text="Example?", correct_answer="test")
+    async_session.add(question)
+    await async_session.flush()
+    with pytest.raises(HTTPException) as denied:
+        await owned_question(async_session, question.id, "another")
+    assert denied.value.status_code == 404
+    repo = AttemptRepository(async_session)
+    fields = dict(user_id=user.id, session_id=session.id, topic_id=None, source_mode="quiz",
+                  difficulty="easy", quiz_question_id=question.id, is_correct=True, score=1.0)
+    old = await repo.create(**fields)
+    old.next_review_at = datetime.now(timezone.utc) - timedelta(days=1)
+    assert len(await repo.get_due_for_review(user.id)) == 1
+    current = await repo.create(**fields)
+    assert current.review_interval_days == 6
+    assert not await repo.get_due_for_review(user.id)

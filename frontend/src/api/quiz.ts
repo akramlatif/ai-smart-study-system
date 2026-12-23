@@ -18,14 +18,6 @@ export async function saveForReview(questionId: string): Promise<{ saved: boolea
   return response.data
 }
 
-export async function getAnswer(
-  sessionId: string,
-  questionId: string
-): Promise<{ correct_answer: string; explanation: string | null }> {
-  const response = await apiClient.get(`/sessions/${sessionId}/quiz/${questionId}/answer`)
-  return response.data
-}
-
 export async function submitAnswer(
   sessionId: string,
   questionId: string,
@@ -38,6 +30,5 @@ export async function submitAnswer(
 export const quizApi = {
   getQuiz,
   saveForReview,
-  getAnswer,
   submitAnswer
 }

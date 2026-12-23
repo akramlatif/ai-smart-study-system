@@ -1,7 +1,7 @@
 import pytest
 from hypothesis import given, settings
 import hypothesis.strategies as st
-from app.repositories.attempt import _compute_sm2
+from app.services.spaced_repetition import calculate_sm2 as _compute_sm2
 
 
 # Property A: After any correct answer: next_interval_days > current_interval (for non-zero intervals)

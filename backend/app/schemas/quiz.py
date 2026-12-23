@@ -1,5 +1,5 @@
 from typing import Literal
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 
 class AnswerOption(BaseModel):
@@ -28,10 +28,37 @@ class QuizFilter(BaseModel):
 
 
 class QuizAnswerRequest(BaseModel):
-    answer: str
+    answer: str = Field(min_length=1, max_length=2500)
 
 
 class QuizAnswerResponse(BaseModel):
     is_correct: bool
     correct_answer: str
     explanation: str | None = None
+
+
+class PublicOption(BaseModel):
+    label: str
+    text: str
+
+
+class PracticeQuestion(BaseModel):
+    id: str
+    question_type: str
+    difficulty: str
+    question_text: str
+    options: list[PublicOption] | None = None
+    saved_for_review: bool = False
+
+    @classmethod
+    def from_question(cls, question):
+        import json
+        options = question.options
+        if isinstance(options, str):
+            options = json.loads(options)
+        return cls(
+            id=question.id, question_type=question.question_type,
+            difficulty=question.difficulty, question_text=question.question_text,
+            saved_for_review=question.saved_for_review,
+            options=[PublicOption.model_validate(o, from_attributes=True) for o in options] if options else None,
+        )

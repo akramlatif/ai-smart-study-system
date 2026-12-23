@@ -1,5 +1,6 @@
 import React, { useState } from 'react'
 import { BookMarked, Sparkles, Layers, BookOpen, Quote, ChevronLeft, ChevronRight, RefreshCw } from 'lucide-react'
+import { MarkdownRenderer } from '../../components/ui/MarkdownRenderer'
 import { Card } from '../../components/ui/Card'
 import { Button } from '../../components/ui/Button'
 import { Flashcard } from '../../components/ui/Flashcard'
@@ -48,8 +49,35 @@ export function RevisionPanel() {
 
   const { flashcards, summary_notes, key_definitions, formulas, exam_questions } = revisionMaterial
 
+  function exportNotes() {
+    const notes = [
+      '# ' + revisionMaterial!.topic, summary_notes,
+      ...key_definitions.map(d => d.term + ' — ' + d.definition),
+      ...formulas.map(f => f.formula + ' — ' + f.description),
+      ...flashcards.map(c => c.front + '\\n' + c.back),
+      ...exam_questions.map(q => q.question + '\\n' + q.expected_answer),
+    ].join('\\n\\n')
+    const link = document.createElement('a')
+    link.href = URL.createObjectURL(new Blob([notes], { type: 'text/markdown;charset=utf-8' }))
+    link.download = 'revision.md'
+    link.click()
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000)
+  }
+
   return (
     <div className="flex flex-col h-full bg-gray-50 rounded-xl overflow-hidden">
+      <div className="flex flex-wrap gap-4 p-3 bg-white text-sm text-primary-700 print:hidden">
+        <button onClick={exportNotes}>Download offline notes</button>
+        <button onClick={() => window.print()}>Print / Save PDF</button>
+      </div>
+      <div className="hidden print:block revision-print text-black">
+        <h1>{revisionMaterial.topic}</h1>
+        <p className="whitespace-pre-wrap">{summary_notes}</p>
+        {key_definitions.map((d,i) => <p key={i}>{d.term} — {d.definition}</p>)}
+        {formulas.map((f,i) => <p key={i}>{f.formula} — {f.description}</p>)}
+        {flashcards.map((c,i) => <p key={i}>{c.front} — {c.back}</p>)}
+        {exam_questions.map((q,i) => <p key={i}>{q.question} — {q.expected_answer}</p>)}
+      </div>
       {/* Header */}
       <div className="bg-white p-4 border-b border-gray-100 flex items-center justify-between">
         <div className="flex items-center gap-2">
@@ -142,7 +170,7 @@ export function RevisionPanel() {
               {formulas.map((f, idx) => (
                 <Card key={idx} className="p-4 bg-gray-50 flex items-center gap-4">
                   <div className="bg-white px-3 py-2 rounded border border-gray-200 font-mono text-primary-700 font-bold">
-                    {f.formula}
+                    <MarkdownRenderer content={f.formula.includes("$") ? f.formula : "$" + f.formula + "$"} />
                   </div>
                   <p className="text-sm text-gray-600 flex-1">{f.description}</p>
                 </Card>

@@ -22,7 +22,7 @@ async def get_user_sessions(
         raise HTTPException(status_code=403, detail="Access denied.")
 
     repo = SessionRepository(db)
-    sessions = await repo.get_user_sessions(uuid.UUID(user_id), limit=limit, offset=offset)
+    sessions = await repo.get_user_sessions(user_id, limit=limit, offset=offset)
 
     result = []
     for s in sessions:
@@ -48,7 +48,7 @@ async def get_synthesis_suggestions(
 
     # Get recent sessions and their topics
     session_repo = SessionRepository(db)
-    sessions = await session_repo.get_user_sessions(uuid.UUID(user_id), limit=5)
+    sessions = await session_repo.get_user_sessions(user_id, limit=5)
 
     suggestions = []
     topic_repo = TopicRepository(db)

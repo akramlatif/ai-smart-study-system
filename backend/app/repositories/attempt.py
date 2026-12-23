@@ -92,11 +92,21 @@ class AttemptRepository:
         if before is None:
             before = datetime.now(timezone.utc)
         
+        # Rank before filtering by date so a later answer supersedes every old due date.
+        ranked = select(
+            QuestionAttempt.id,
+            func.row_number().over(
+                partition_by=QuestionAttempt.quiz_question_id,
+                order_by=(QuestionAttempt.answered_at.desc(), QuestionAttempt.id.desc())
+            ).label("position")
+        ).where(QuestionAttempt.user_id == user_id).subquery()
         query = select(QuestionAttempt).options(
             joinedload(QuestionAttempt.quiz_question)
         ).where(
             and_(
                 QuestionAttempt.user_id == user_id,
+                (QuestionAttempt.quiz_question_id.is_(None) |
+                 QuestionAttempt.id.in_(select(ranked.c.id).where(ranked.c.position == 1))),
                 QuestionAttempt.next_review_at != None,
                 QuestionAttempt.next_review_at <= before
             )

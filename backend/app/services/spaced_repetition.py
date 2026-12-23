@@ -58,6 +58,6 @@ def calculate_sm2(
         elif current_interval == 1:
             next_interval = 6
         else:
-            next_interval = int(current_interval * new_ease)
+            next_interval = max(current_interval + 1, int(current_interval * new_ease))
             
     return next_interval, new_ease

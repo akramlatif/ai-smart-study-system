@@ -36,7 +36,7 @@ export function SubtopicCard({ title, content, sourceReferences = [] }: Subtopic
             <div className="mt-4 pt-3 border-t border-gray-100 dark:border-slate-800">
               <div className="flex items-center gap-1.5 mb-2">
                 <Quote className="w-3 h-3 text-primary-500" />
-                <span className="text-xs font-semibold text-gray-500 dark:text-slate-400 uppercase tracking-wider">Source Grounding</span>
+                <span className="text-xs font-semibold text-gray-500 dark:text-slate-400 uppercase tracking-wider">Related excerpts · check against the original</span>
               </div>
               <ul className="space-y-2">
                 {sourceReferences.map((ref, idx) => (

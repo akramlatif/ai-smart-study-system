@@ -1,11 +1,12 @@
 import React from 'react'
 import { NavLink } from 'react-router-dom'
-import { LayoutDashboard, Library, Settings, Compass, HelpCircle, Clock } from 'lucide-react'
+import { LayoutDashboard, Library, Settings, Compass, HelpCircle, Clock, Mic } from 'lucide-react'
 import clsx from 'clsx'
 
 const navItems = [
   { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { to: '/workspace', label: 'Workspace', icon: Compass },
+  { to: '/studio', label: 'Viva & exams', icon: Mic },
   { to: '/quiz', label: 'Quizzes', icon: HelpCircle },
   { to: '/review', label: 'Review', icon: Clock },
   { to: '/library', label: 'Library', icon: Library },
@@ -14,7 +15,7 @@ const navItems = [
 
 export function NavMenu() {
   return (
-    <nav className="flex flex-col gap-1 px-3">
+    <nav className="flex overflow-x-auto md:flex-col gap-1 px-3 whitespace-nowrap">
       {navItems.map(({ to, label, icon: Icon }) => (
         <NavLink
           key={to}

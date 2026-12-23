@@ -42,7 +42,12 @@ class ProgressRepository:
         incorrect = tutor_row.incorrect if tutor_row and tutor_row.incorrect else 0
         mastered_topics = tutor_row.mastered if tutor_row and tutor_row.mastered else 0
         
-        total_answers = correct + incorrect
+        from app.models.attempt import QuestionAttempt as Attempt
+        quiz_total, quiz_correct = (await self.db.execute(select(
+            func.count(), func.sum(case((Attempt.is_correct.is_(True), 1), else_=0))
+        ).where(Attempt.user_id == str(user_id), Attempt.quiz_question_id.is_not(None)))).one()
+        total_answers = correct + incorrect + quiz_total
+        correct += quiz_correct or 0
         accuracy = (correct / total_answers * 100) if total_answers > 0 else 0.0
 
         # 4. Questions Saved for Review

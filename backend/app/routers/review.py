@@ -5,7 +5,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.database import get_db
 from app.core.security import get_current_user_id
 from app.schemas.review import ReviewItem
-from app.schemas.quiz import QuizQuestion
+from app.schemas.quiz import PracticeQuestion
 from app.repositories.attempt import AttemptRepository
 
 router = APIRouter(tags=["review"])
@@ -33,26 +33,7 @@ async def get_review_queue(
             
         qq = attempt.quiz_question
         
-        # Parse the JSON string options into dicts if they exist
-        parsed_options = None
-        if qq.options:
-            try:
-                parsed_options = json.loads(qq.options)
-            except json.JSONDecodeError:
-                pass
-
-        question_schema = QuizQuestion(
-            id=qq.id,
-            question_type=qq.question_type,
-            difficulty=qq.difficulty,
-            question_text=qq.question_text,
-            options=parsed_options,
-            correct_answer=qq.correct_answer,
-            explanation=qq.explanation,
-            hint=qq.hint,
-            saved_for_review=qq.saved_for_review
-        )
-        
+        question_schema = PracticeQuestion.from_question(qq)
         review_items.append(ReviewItem(
             attempt_id=attempt.id,
             topic_id=attempt.topic_id,

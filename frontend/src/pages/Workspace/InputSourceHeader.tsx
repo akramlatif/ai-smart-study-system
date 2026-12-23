@@ -1,17 +1,17 @@
 import React, { useRef } from 'react'
-import { Upload, Link } from 'lucide-react'
+import { Upload } from 'lucide-react'
 import { Button } from '../../components/ui/Button'
 
 interface InputSourceHeaderProps {
   onFileSelect: (file: File) => void
-  onUrlClick: () => void
 }
 
-export function InputSourceHeader({ onFileSelect, onUrlClick }: InputSourceHeaderProps) {
+export function InputSourceHeader({ onFileSelect }: InputSourceHeaderProps) {
   const fileInputRef = useRef<HTMLInputElement>(null)
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
+    e.target.value = ''
     if (file) onFileSelect(file)
   }
 
@@ -22,7 +22,7 @@ export function InputSourceHeader({ onFileSelect, onUrlClick }: InputSourceHeade
         <input
           ref={fileInputRef}
           type="file"
-          accept=".pdf,.txt,.md,.rtf"
+          accept=".pdf,.txt,.md,.docx,.pptx,.png,.jpg,.jpeg,.wav,.m4a,.mp3"
           className="hidden"
           onChange={handleFileChange}
         />
@@ -32,11 +32,7 @@ export function InputSourceHeader({ onFileSelect, onUrlClick }: InputSourceHeade
           onClick={() => fileInputRef.current?.click()}
         >
           <Upload className="h-3.5 w-3.5" />
-          Upload PDF
-        </Button>
-        <Button variant="secondary" size="sm" onClick={onUrlClick}>
-          <Link className="h-3.5 w-3.5" />
-          URL
+          Upload notes
         </Button>
       </div>
     </div>

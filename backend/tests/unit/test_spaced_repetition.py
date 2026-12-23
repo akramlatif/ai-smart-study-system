@@ -5,7 +5,7 @@ def test_sm2_correct_answer_initial():
     """First correct answer should set interval to 1"""
     next_interval, new_ease = calculate_sm2(is_correct=True, current_interval=0, current_ease=2.5)
     assert next_interval == 1
-    assert new_ease > 2.5  # quality 4 increases ease slightly
+    assert new_ease == 2.5  # quality 4 leaves the ease factor unchanged
 
 def test_sm2_correct_answer_second_time():
     """Second correct answer should set interval to 6"""

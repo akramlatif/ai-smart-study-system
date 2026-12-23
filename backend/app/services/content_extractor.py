@@ -33,7 +33,7 @@ def extract_pdf(file_path: str) -> dict:
         text = "\n".join(pages_text)
         char_count = len(text)
         flag = _quality_flag(char_count)
-        return {"text": text, "char_count": char_count, "quality_flag": flag}
+        return {"pages": pages_text, "text": text, "char_count": char_count, "quality_flag": flag}
     except Exception:
         return {"text": "", "char_count": 0, "quality_flag": "unreadable"}
 
@@ -84,7 +84,7 @@ async def save_file(
     dir_path = os.path.join(settings.UPLOAD_DIR, user_id, session_id)
     os.makedirs(dir_path, exist_ok=True)
     # Sanitize filename
-    safe_name = os.path.basename(filename)
+    safe_name = f"{uuid.uuid4().hex}{os.path.splitext(os.path.basename(filename))[1]}"
     file_path = os.path.join(dir_path, safe_name)
     async with aiofiles.open(file_path, "wb") as f:
         await f.write(file_bytes)
@@ -100,3 +100,30 @@ def delete_file(storage_path: str) -> None:
             os.remove(storage_path)
     except OSError:
         pass
+
+
+def office_text(data: bytes, slides: bool) -> str:
+    """Read selected OOXML parts only, without extracting the archive to disk."""
+    import re
+    import io
+    import zipfile
+    import xml.etree.ElementTree as ET
+
+    with zipfile.ZipFile(io.BytesIO(data)) as archive:
+        names = archive.namelist()
+        parts = (sorted((name for name in names if re.fullmatch(r"ppt/slides/slide\d+\.xml", name)),
+                        key=lambda name: int(re.search(r"\d+", name)[0]))
+                 if slides else ["word/document.xml"])
+        if len(parts) > 300 or sum(archive.getinfo(p).file_size for p in parts) > 12_000_000:
+            raise ValueError("Document too large")
+        output = []
+        for i, part in enumerate(parts, 1):
+            xml = archive.read(part).decode("utf-8-sig")
+            if "<!DOCTYPE" in xml or "<!ENTITY" in xml:
+                raise ValueError("Unsupported XML")
+            if slides:
+                output.append(f"[Slide {i}]")
+            for paragraph in ET.fromstring(xml).iter():
+                if paragraph.tag.endswith("}p"):
+                    output.append("".join(e.text or "" for e in paragraph.iter() if e.tag.endswith("}t")))
+        return "\n".join(output).strip()

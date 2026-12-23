@@ -1,110 +1,95 @@
-import React, { useState } from 'react'
-import { QuizHeader } from './QuizHeader'
+import { useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { useSessionStore } from '../../store/sessionStore'
+import { submitAnswer } from '../../api/quiz'
+import type { QuizQuestion } from '../../types'
 import { QuestionDisplay } from './QuestionDisplay'
 import { AnswerOptionList } from './AnswerOptionList'
-import { AnswerExplanationCallout } from './AnswerExplanationCallout'
 import { SaveForReviewButton } from './SaveForReviewButton'
-import { NextQuestionButton } from './NextQuestionButton'
-import { useSessionStore } from '../../store/sessionStore'
-import { useUIStore } from '../../store/uiStore'
+import { AnswerExplanationCallout } from './AnswerExplanationCallout'
 
-export function QuizPage() {
-  const { quizQuestions } = useSessionStore()
-  const { currentQuizIndex, setCurrentQuizIndex } = useUIStore()
-  const [selectedLabel, setSelectedLabel] = useState<string | null>(null)
-  const [textAnswer, setTextAnswer] = useState('')
-  const [revealed, setRevealed] = useState(false)
+export type PracticeItem = { session_id: string, question: QuizQuestion }
 
-  const question = quizQuestions[currentQuizIndex]
+function PracticeCard({ item, onNext, last }: {
+  item: PracticeItem, onNext: (correct: boolean) => void, last: boolean
+}) {
+  const { question, session_id } = item
+  const [answer, setAnswer] = useState('')
+  const [result, setResult] = useState<Awaited<ReturnType<typeof submitAnswer>>>()
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+  const lock = useRef(false)
 
-  const handleSelect = (label: string) => {
-    if (revealed) return
-    setSelectedLabel(label)
-    setRevealed(true)
+  async function check(value: string) {
+    if (lock.current || !value.trim() || result) return
+    lock.current = true
+    setBusy(true)
+    setError('')
+    setAnswer(value)
+    try {
+      setResult(await submitAnswer(session_id, question.id, { answer: value.trim() }))
+    } catch {
+      setError('Could not confirm your answer. Please retry.')
+    } finally {
+      setBusy(false)
+      lock.current = false
+    }
   }
-
-  const handleTextSubmit = (e: React.FormEvent) => {
-    e.preventDefault()
-    if (!textAnswer.trim() || revealed) return
-    setRevealed(true)
-  }
-
-  const handleNext = () => {
-    setSelectedLabel(null)
-    setTextAnswer('')
-    setRevealed(false)
-    setCurrentQuizIndex(currentQuizIndex + 1)
-  }
-
-  if (quizQuestions.length === 0) {
-    return (
-      <div className="p-6 max-w-2xl mx-auto">
-        <div className="text-center py-16">
-          <p className="text-gray-400 dark:text-slate-500 text-lg">No quiz questions yet.</p>
-          <p className="text-gray-400 dark:text-slate-500 text-sm mt-2">
-            Analyze some content in the Workspace to generate quiz questions.
-          </p>
-        </div>
-      </div>
-    )
-  }
-
-  if (!question) return null
 
   return (
-    <div className="p-6 max-w-2xl mx-auto">
-      <QuizHeader />
+    <div className="space-y-5">
       <QuestionDisplay question={question} />
-
-      {['multiple_choice', 'true_false'].includes(question.question_type) && question.options ? (
+      {question.options?.length ? (
         <AnswerOptionList
-          options={question.options}
-          selectedLabel={selectedLabel}
-          revealed={revealed}
-          onSelect={handleSelect}
+          options={question.options.map(o => ({ ...o, is_correct: o.label === result?.correct_answer }))}
+          selectedLabel={answer} revealed={!!result} onSelect={check}
         />
       ) : (
-        <form onSubmit={handleTextSubmit} className="space-y-4">
-          <div className="flex gap-2">
-            <input
-              type="text"
-              value={textAnswer}
-              onChange={(e) => setTextAnswer(e.target.value)}
-              disabled={revealed}
-              placeholder="Type your answer..."
-              className="flex-1 px-4 py-2 border border-gray-300 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 disabled:bg-gray-50 disabled:text-gray-500 bg-white dark:bg-slate-800 dark:text-slate-100 dark:disabled:bg-slate-900 transition-colors"
-            />
-            {!revealed && (
-              <button
-                type="submit"
-                disabled={!textAnswer.trim()}
-                className="px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 disabled:opacity-50 font-medium"
-              >
-                Check
-              </button>
-            )}
-          </div>
-          
-          {revealed && (
-            <div className="p-4 bg-green-50 dark:bg-green-900/20 rounded-xl border border-green-200 dark:border-green-800">
-              <p className="text-sm text-green-800 dark:text-green-400 font-medium mb-1">Correct Answer:</p>
-              <p className="text-gray-900 dark:text-slate-100">{question.correct_answer}</p>
-            </div>
-          )}
+        <form onSubmit={e => { e.preventDefault(); check(answer) }} className="flex flex-wrap gap-3">
+          <input className="flex-1 rounded-xl border p-3 dark:bg-slate-800" aria-label="Your answer"
+            value={answer} disabled={busy || !!result} maxLength={2500}
+            onChange={e => setAnswer(e.target.value)} placeholder="Your answer" />
+          {!result && <button className="rounded-xl bg-primary-600 px-4 py-2 text-white"
+            disabled={!answer.trim() || busy}>Check</button>}
         </form>
       )}
-
-      {revealed && question.explanation && (
-        <AnswerExplanationCallout explanation={question.explanation} />
-      )}
-
-      <div className="flex items-center justify-between mt-4">
-        <SaveForReviewButton
-          questionId={question.id}
-          isSaved={question.saved_for_review}
-        />
-        <NextQuestionButton />
+      {busy && <p role="status">Checking your response…</p>}
+      {error && <p role="alert" className="text-red-600">{error}</p>}
+      {result && <>
+        <p role="status" className="font-semibold">{result.is_correct ? 'Correct' : 'Review this answer'} · {result.correct_answer}</p>
+        {result.explanation && <AnswerExplanationCallout explanation={result.explanation} />}
+      </>}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <SaveForReviewButton questionId={question.id} isSaved={question.saved_for_review} />
+        {result && <button className="rounded-xl bg-primary-600 px-4 py-2 text-white"
+          onClick={() => onNext(result.is_correct)}>{last ? 'Finish' : 'Next question'}</button>}
       </div>
     </div>
   )
+}
+
+export function Practice({ items, title }: { items: PracticeItem[], title: string }) {
+  const [index, setIndex] = useState(0)
+  const [score, setScore] = useState(0)
+  const current = items[index]
+  return (
+    <section className="mx-auto max-w-2xl p-5 dark:text-slate-100">
+      <h2 className="text-2xl font-bold mb-4">{title}</h2>
+      {!items.length ? <p>No questions here yet. <Link className="underline" to="/workspace">Study a topic</Link></p>
+        : current ? <>
+          <p className="mb-4">Question {index + 1} of {items.length}</p>
+          <PracticeCard key={current.question.id} item={current} last={index === items.length - 1}
+            onNext={correct => { setScore(score + Number(correct)); setIndex(index + 1) }} />
+        </> : <>
+          <p className="text-xl mb-4">Complete · {score} of {items.length} correct</p>
+          <Link className="underline" to="/dashboard">View progress</Link>
+        </>}
+    </section>
+  )
+}
+
+export function QuizPage() {
+  const { currentSession, quizQuestions } = useSessionStore()
+  return <Practice title="Quiz" key={currentSession?.id}
+    items={currentSession ? quizQuestions.map(question => ({ session_id: currentSession.id, question })) : []} />
 }

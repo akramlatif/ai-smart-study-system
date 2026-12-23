@@ -96,3 +96,15 @@ npm run test                # Component tests (Vitest + RTL)
 npm run test:e2e            # E2E tests (Playwright)
 ```
 
+## Practice workflow
+
+1. In Workspace, paste notes or upload a searchable PDF. Word and PowerPoint imports extract text only. The text preview is limited to 10,000 characters. Check OCR and lecture transcripts before using them.
+2. Answer a quiz to record practice history. Dashboard compares the latest response per question, groups it by topic and schedules up to seven days of practice. Dates and study minutes stay in the current browser. Saved questions appear in Library, while Review shows scheduled items.
+3. Use Viva & exams for a project defence, faculty-led interview or past-paper practice in English, Urdu or Roman Urdu. Paste anonymised material and export the record before leaving. Faculty notes stay in the current page. Past-paper prompts are practice exercises, not predictions.
+4. Use Revision Hub to download Markdown or print to PDF. Related source excerpts use keyword overlap and preserve PDF page numbers. Check the original before relying on AI output.
+
+![Practice studio with a simulated booking project](docs/practice-studio.png)
+
+### AI and privacy
+
+Text requests can use OpenAI and the configured Gemini fallback. Optional JPG/PNG transcription uses OpenAI vision and MP3/M4A/WAV files use Whisper. Media imports require explicit confirmation and a working OpenAI key. Usage may incur charges. Remove confidential content, get recording permission and use fictional data in public demos. These tools support formative practice only. AI grading can make mistakes.

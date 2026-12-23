@@ -9,16 +9,18 @@ interface SaveForReviewButtonProps {
 }
 
 export function SaveForReviewButton({ questionId, isSaved: initialSaved }: SaveForReviewButtonProps) {
+  const [error, setError] = useState(false)
   const [saved, setSaved] = useState(initialSaved)
   const { updateQuizQuestion } = useSessionStore()
 
   const handleSave = async () => {
     try {
+      setError(false)
       await saveForReview(questionId)
       setSaved(true)
       updateQuizQuestion(questionId, { saved_for_review: true })
     } catch {
-      // ignore
+      setError(true)
     }
   }
 
@@ -34,7 +36,7 @@ export function SaveForReviewButton({ questionId, isSaved: initialSaved }: SaveF
       ) : (
         <Bookmark className="h-4 w-4" />
       )}
-      {saved ? 'Saved' : 'Save for Review'}
+      {saved ? 'Saved' : error ? 'Save failed · retry' : 'Save for Review'}
     </button>
   )
 }

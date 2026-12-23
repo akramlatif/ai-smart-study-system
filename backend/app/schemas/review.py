@@ -1,14 +1,14 @@
 from datetime import datetime
 from pydantic import BaseModel
 
-from app.schemas.quiz import QuizQuestion
+from app.schemas.quiz import PracticeQuestion
 
 
 class ReviewItem(BaseModel):
     """
     Represents an item that is due for review.
     It combines the spaced repetition metadata from the last QuestionAttempt
-    with the actual question content from QuizQuestion.
+    with the actual question content from PracticeQuestion.
     """
     attempt_id: str
     topic_id: str | None
@@ -22,6 +22,6 @@ class ReviewItem(BaseModel):
     ease_factor: float
     
     # The actual question content to display
-    question: QuizQuestion | None
+    question: PracticeQuestion | None
 
     model_config = {"from_attributes": True}

@@ -28,7 +28,7 @@ async def upload_document(
 ):
     # Verify session ownership
     session_repo = SessionRepository(db)
-    session = await session_repo.get_by_id(uuid.UUID(session_id))
+    session = await session_repo.get_by_id(session_id)
     if not session or str(session.user_id) != user_id:
         raise HTTPException(status_code=404, detail="Session not found.")
 
@@ -58,8 +58,8 @@ async def upload_document(
 
     doc_repo = DocumentRepository(db)
     doc = await doc_repo.create(
-        session_id=uuid.UUID(session_id),
-        user_id=uuid.UUID(user_id),
+        session_id=session_id,
+        user_id=user_id,
         filename=file.filename or "upload",
         file_type=file_type,
         file_size_bytes=len(file_bytes),
@@ -82,10 +82,10 @@ async def delete_document(
     db: AsyncSession = Depends(get_db),
 ):
     doc_repo = DocumentRepository(db)
-    doc = await doc_repo.get_by_id(uuid.UUID(document_id))
+    doc = await doc_repo.get_by_id(document_id)
     if not doc or str(doc.user_id) != user_id:
         raise HTTPException(status_code=404, detail="Document not found.")
 
     content_extractor.delete_file(doc.storage_path)
-    await doc_repo.delete(uuid.UUID(document_id))
+    await doc_repo.delete(document_id)
     return {"deleted": True}

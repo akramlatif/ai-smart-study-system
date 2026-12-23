@@ -16,9 +16,7 @@ export function SavedQuizItem({ question }: SavedQuizItemProps) {
           {question.difficulty}
         </Badge>
       </div>
-      <p className="text-xs text-gray-500">
-        <span className="font-medium">Answer:</span> {question.correct_answer}
-      </p>
+
     </Card>
   )
 }

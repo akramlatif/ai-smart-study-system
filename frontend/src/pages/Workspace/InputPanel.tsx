@@ -1,3 +1,4 @@
+import api from '../../api/client'
 import React, { useState } from 'react'
 import { InputSourceHeader } from './InputSourceHeader'
 import { TextInputArea } from './TextInputArea'
@@ -17,6 +18,7 @@ type ContentTab = 'breakdown' | 'learning' | 'tutor' | 'revision'
 
 export function InputPanel() {
   const [text, setText] = useState('')
+  const [notice, setNotice] = useState('')
   const [localError, setLocalError] = useState<string | null>(null)
   const [activeTab, setActiveTab] = useState<ContentTab>('breakdown')
   const { currentSession, setCurrentSession, addTopic, addExplanations, addQuizQuestions } =
@@ -52,6 +54,11 @@ export function InputPanel() {
     try {
       const session = await ensureSession()
       const result = await analyzeText(session.id, text)
+      if (result.response_type === 'clarification') {
+        setNotice(result.message || 'Please provide more context.')
+        return
+      }
+      setNotice('')
       if (result.topic) addTopic(result.topic)
       if (result.explanations) addExplanations(result.explanations)
       if (result.quiz_questions) addQuizQuestions(result.quiz_questions)
@@ -69,11 +76,36 @@ export function InputPanel() {
   }
 
   const handleFileSelect = async (file: File) => {
+    setNotice('')
+    if (/\.(docx|pptx|jpg|jpeg|png|mp3|wav|m4a)$/i.test(file.name)) {
+      if (text && !window.confirm('Replace your current notes with the imported text?')) return
+      if (!/\.(docx|pptx)$/i.test(file.name) &&
+        !window.confirm('Transcription sends this file to OpenAI and may incur charges. Only continue with permission from everyone recorded.')) return
+      const data = new FormData()
+      data.append('file', file)
+      setLoading(true)
+      setLocalError(null)
+      try {
+        const result = await api.post('/studio/import', data, { headers: { 'Content-Type': 'multipart/form-data' } })
+        setText(result.data.text)
+        setNotice(result.data.truncated ? 'First 10,000 characters only. Check the excerpt before analysis.' : 'Check the imported text, then choose Analyze.')
+      } catch (err) {
+        setLocalError(err instanceof Error ? err.message : 'Import failed.')
+      } finally {
+        setLoading(false)
+      }
+      return
+    }
     setLocalError(null)
     setLoading(true)
     try {
       const session = await ensureSession()
       const result = await analyzeFile(session.id, file)
+      if (result.response_type === 'clarification') {
+        setNotice(result.message || 'Please provide more context.')
+        return
+      }
+      setNotice('')
       if (result.topic) addTopic(result.topic)
       if (result.explanations) addExplanations(result.explanations)
       if (result.quiz_questions) addQuizQuestions(result.quiz_questions)
@@ -93,15 +125,16 @@ export function InputPanel() {
     <div className="flex flex-col h-full p-6 overflow-y-auto bg-white dark:bg-slate-950 transition-colors">
       <InputSourceHeader
         onFileSelect={handleFileSelect}
-        onUrlClick={() => {}}
       />
+      <p className="text-xs mb-2 dark:text-slate-300">PDF, TXT, MD, DOCX, PPTX, JPG, PNG, MP3, WAV or M4A · up to 10 MB (5 MB text). Analysis sends material to AI providers.</p>
+      {notice && <p role="status" className="text-sm text-teal-700">{notice}</p>}
       <TextInputArea value={text} onChange={setText} disabled={isLoading} />
       {localError && <ErrorMessage message={localError} onRetry={handleAnalyze} />}
       <AnalyzeButton onClick={handleAnalyze} loading={isLoading} />
 
       {/* Content tabs */}
       <div className="mt-6 border-b border-gray-200 dark:border-slate-800 transition-colors">
-        <div className="flex gap-4">
+        <div className="flex flex-wrap gap-3">
           <button
             onClick={() => setActiveTab('breakdown')}
             className={`pb-2 px-1 text-sm font-medium border-b-2 transition-colors ${

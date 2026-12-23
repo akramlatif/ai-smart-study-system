@@ -31,3 +31,10 @@ body {
 .rotate-y-180 {
   transform: rotateY(180deg);
 }
+
+.katex-display { overflow-x: auto; overflow-y: hidden; }
+@media print {
+  body:has(.revision-print) *:not(:has(.revision-print)):not(.revision-print):not(.revision-print *) { display: none !important; }
+  body:has(.revision-print) *:has(.revision-print) { height: auto !important; overflow: visible !important; display: block !important; }
+  .revision-print p { margin: 1rem 0; }
+}

@@ -39,9 +39,9 @@ export function Sidebar() {
   }
 
   return (
-    <aside className="w-52 flex-shrink-0 bg-white dark:bg-slate-900 border-r border-gray-200 dark:border-slate-800 flex flex-col h-full transition-colors">
+    <aside className="md:w-52 flex-shrink-0 bg-white dark:bg-slate-900 border-r border-gray-200 dark:border-slate-800 flex flex-col md:h-full transition-colors">
       {/* Logo */}
-      <div className="flex items-center gap-2 px-4 py-5 border-b border-gray-100 dark:border-slate-800">
+      <div className="hidden md:flex items-center gap-2 px-4 py-5 border-b border-gray-100 dark:border-slate-800">
         <div className="h-8 w-8 bg-primary-600 rounded-lg flex items-center justify-center">
           <Sparkles className="h-4 w-4 text-white" />
         </div>
@@ -49,7 +49,7 @@ export function Sidebar() {
       </div>
 
       {/* New Session Button */}
-      <div className="px-3 py-4">
+      <div className="px-3 py-1 md:py-4">
         <Button
           variant="primary"
           size="sm"
@@ -65,7 +65,7 @@ export function Sidebar() {
       <NavMenu />
 
       {/* Bottom section with User Info and Theme Toggle */}
-      <div className="mt-auto border-t border-gray-100 dark:border-slate-800 p-4">
+      <div className="hidden md:block mt-auto border-t border-gray-100 dark:border-slate-800 p-4">
         {user && (
           <div className="mb-4">
             <p className="text-xs text-gray-500 dark:text-slate-400 truncate">{user.name}</p>

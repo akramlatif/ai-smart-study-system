@@ -22,7 +22,7 @@ async def create_session(
     return SessionResponse(session_id=session.id, created_at=session.created_at)
 
 
-@router.get("/{session_id}", response_model=StudySession)
+@router.get("/{session_id}", response_model=None)
 async def get_session(
     session_id: str,
     user_id: str = Depends(get_current_user_id),
@@ -32,7 +32,11 @@ async def get_session(
     session = await session_manager.get_session(session_id, db, redis)
     if not session or session.user_id != user_id:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Session not found.")
-    return session
+    from app.schemas.quiz import PracticeQuestion
+    from app.repositories.quiz import QuizRepository
+    rows = await QuizRepository(db).get_by_session(session_id)
+    return {**session.model_dump(exclude={"quiz_questions"}),
+            "quiz_questions": [PracticeQuestion.from_question(q) for q in rows]}
 
 
 @router.get("/{session_id}/summary", response_model=SessionSummary)

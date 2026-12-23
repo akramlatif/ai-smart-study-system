@@ -1,8 +1,9 @@
+
 import React, { useEffect } from 'react'
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { Layout } from './components/layout/Layout'
 import { DashboardPage } from './pages/Dashboard/DashboardPage'
-import { WorkspacePage } from './pages/Workspace/WorkspacePage'
+
 import { QuizPage } from './pages/Quiz/QuizPage'
 import { ReviewPage } from './pages/Review/ReviewPage'
 import { LibraryPage } from './pages/Library/LibraryPage'
@@ -11,6 +12,10 @@ import { RegisterPage } from './pages/Auth/RegisterPage'
 import { SettingsPage } from './pages/Settings/SettingsPage'
 import { useAuthStore } from './store/authStore'
 import { useUIStore } from './store/uiStore'
+
+const Studio = React.lazy(() => import('./pages/Studio').then(m => ({ default: m.Studio })))
+
+const WorkspacePage = React.lazy(() => import('./pages/Workspace/WorkspacePage').then(m => ({ default: m.WorkspacePage })))
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { isAuthenticated } = useAuthStore()
@@ -34,7 +39,7 @@ function App() {
 
   return (
     <BrowserRouter>
-      <Routes>
+      <React.Suspense fallback={<p role="status">Loading…</p>}><Routes>
         <Route
           path="/"
           element={
@@ -52,12 +57,13 @@ function App() {
         >
           <Route path="/dashboard" element={<DashboardPage />} />
           <Route path="/workspace" element={<WorkspacePage />} />
+          <Route path="/studio" element={<Studio />} />
           <Route path="/quiz" element={<QuizPage />} />
           <Route path="/review" element={<ReviewPage />} />
           <Route path="/library" element={<LibraryPage />} />
           <Route path="/settings" element={<SettingsPage />} />
         </Route>
-      </Routes>
+      </Routes></React.Suspense>
     </BrowserRouter>
   )
 }

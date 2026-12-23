@@ -33,6 +33,9 @@ async def override_get_redis():
 
 @pytest_asyncio.fixture(autouse=True)
 async def setup_db():
+    # Each test has its own database and must also have an independent IP quota.
+    from app.core.rate_limit import _request_counts
+    _request_counts.clear()
     async with test_engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
     yield
@@ -114,6 +117,7 @@ async def test_protected_route_accessible_with_token(client):
         "name": "Auth User",
         "password": "password123",
     })
+    assert reg.status_code == 201
     token = reg.json()["access_token"]
     response = await client.post(
         "/api/v1/sessions",
@@ -121,3 +125,28 @@ async def test_protected_route_accessible_with_token(client):
     )
     assert response.status_code == 201
     assert "session_id" in response.json()
+
+
+@pytest.mark.asyncio
+async def test_quiz_round_trip(client):
+    from app.models.quiz_question import QuizQuestion
+    reg = await client.post("/api/v1/auth/register", json={
+        "email": "student@example.com", "name": "Student", "password": "password123",
+    })
+    headers = {"Authorization": "Bearer " + reg.json()["access_token"]}
+    session = await client.post("/api/v1/sessions", headers=headers)
+    sid = session.json()["session_id"]
+    async with TestSessionLocal() as db:
+        db.add(QuizQuestion(session_id=sid, question_text="Two plus two?", difficulty="easy",
+                            question_type="short_answer", correct_answer="4", explanation="2+2=4"))
+        await db.commit()
+    base = f"/api/v1/sessions/{sid}/quiz"
+    question = (await client.get(base, headers=headers)).json()[0]
+    assert "correct_answer" not in question and "explanation" not in question
+    qid = question["id"]
+    assert (await client.patch(f"/api/v1/quiz-questions/{qid}/save-for-review", headers=headers)).is_success
+    assert (await client.get("/api/v1/saved-questions", headers=headers)).json()[0]["question"]["id"] == qid
+    result = await client.post(f"{base}/{qid}/answer", headers=headers, json={"answer": "4"})
+    assert result.json()["is_correct"] is True
+    assert (await client.get("/api/v1/progress/metrics", headers=headers)).json()["accuracy_percentage"] == 100
+    assert (await client.get("/api/v1/progress/topics", headers=headers)).status_code == 200
