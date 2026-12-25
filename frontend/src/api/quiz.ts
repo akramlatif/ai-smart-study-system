@@ -21,7 +21,7 @@ export async function saveForReview(questionId: string): Promise<{ saved: boolea
 export async function submitAnswer(
   sessionId: string,
   questionId: string,
-  body: { answer: string }
+  body: { answer: string, submission_id?: string }
 ): Promise<{ is_correct: boolean; correct_answer: string; explanation: string | null }> {
   const response = await apiClient.post(`/sessions/${sessionId}/quiz/${questionId}/answer`, body)
   return response.data

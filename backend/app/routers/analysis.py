@@ -4,6 +4,7 @@ from typing import AsyncGenerator, Any
 
 from fastapi import APIRouter, Depends, HTTPException, UploadFile, File, Form, status
 from fastapi.responses import StreamingResponse
+from starlette.concurrency import run_in_threadpool
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_db
@@ -214,10 +215,10 @@ async def analyze(
         lower = file.filename.lower()
         try:
             if lower.endswith(".pdf"):
-                result = content_extractor.extract_pdf(storage_path)
+                result = await run_in_threadpool(content_extractor.extract_pdf, storage_path)
                 pages = result.get("pages", [])
             else:
-                result = content_extractor.extract_text_file(storage_path)
+                result = await run_in_threadpool(content_extractor.extract_text_file, storage_path)
         finally:
             content_extractor.delete_file(storage_path)
 

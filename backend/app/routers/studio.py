@@ -15,6 +15,7 @@ class Exercise(BaseModel):
     language: Literal["English", "Urdu", "Roman Urdu"]
     material: str = Field(min_length=40, max_length=12000)
     question: str = Field(default="", max_length=1200)
+    finish: bool = False
     response: str = Field(default="", max_length=3000)
 
 
@@ -26,7 +27,15 @@ async def studio(task: Exercise, user_id: str = Depends(get_current_user_id)):
         "Faculty panel": "Give a live panel one project-specific prompt tied to a claimed contribution and include a criterion for individual assessment. Leave grading to faculty.",
     }
     prompt = instructions[task.mode]
-    if task.response.strip():
+    if task.finish:
+        if not task.question.strip() or not task.response.strip():
+            raise HTTPException(422, "Answer the current question before finishing.")
+        prompt = (
+            f"Conclude this {task.mode} practice. Evaluate the last answer against the material. "
+            "Give a specific strength, a gap and a revision step. Do not grade or ask another "
+            "question. Return an empty question string."
+        )
+    elif task.response.strip():
         prompt += " Address the prior answer with specific formative feedback and one targeted follow-up."
     prompt += (
         f" Write in {task.language}. Return JSON strings question, feedback and quote. "
@@ -36,9 +45,11 @@ async def studio(task: Exercise, user_id: str = Depends(get_current_user_id)):
     result = await generate_json(prompt, json.dumps(task.model_dump(), ensure_ascii=False), max_tokens=1000)
     if not isinstance(result, dict) or not all(isinstance(result.get(k), str) for k in ("feedback", "question")):
         raise HTTPException(502, "Unable to produce a practice question. Please retry.")
+    if not result["feedback"].strip() or (not task.finish and not result["question"].strip()):
+        raise HTTPException(502, "Incomplete practice feedback. Please retry.")
     quote = result.get("quote")
     return {
-        "question": result["question"], "feedback": result["feedback"],
+        "question": "" if task.finish else result["question"], "feedback": result["feedback"],
         "quote": quote if isinstance(quote, str) and quote in task.material else "",
     }
 

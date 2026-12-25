@@ -23,5 +23,7 @@ it('requires a successful answer and resets input between questions', async () =
   fireEvent.click(await screen.findByText('Next question'))
   expect(screen.getByRole('textbox')).toHaveValue('')
   expect(screen.getByText('second')).toBeTruthy()
-  expect(submitAnswer).toHaveBeenCalledWith('session', 'first', { answer: '4' })
+  const calls = vi.mocked(submitAnswer).mock.calls
+  expect(calls[0][2]).toEqual({ answer: '4', submission_id: expect.stringMatching(/^[a-f0-9]{32}$/) })
+  expect(calls[1]).toEqual(calls[0])
 })

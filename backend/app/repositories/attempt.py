@@ -23,11 +23,13 @@ class AttemptRepository:
         is_correct: bool | None,
         score: float | None,
         quiz_question_id: str | None = None,
+        attempt_id: str | None = None,
     ) -> QuestionAttempt:
         
         now = datetime.now(timezone.utc)
         
         attempt = QuestionAttempt(
+            id=attempt_id,
             user_id=user_id,
             session_id=session_id,
             topic_id=topic_id,

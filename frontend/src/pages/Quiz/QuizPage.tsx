@@ -19,6 +19,7 @@ function PracticeCard({ item, onNext, last }: {
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const lock = useRef(false)
+  const submission = useRef<{ answer: string, submission_id: string } | null>(null)
 
   async function check(value: string) {
     if (lock.current || !value.trim() || result) return
@@ -27,7 +28,13 @@ function PracticeCard({ item, onNext, last }: {
     setError('')
     setAnswer(value)
     try {
-      setResult(await submitAnswer(session_id, question.id, { answer: value.trim() }))
+      const answer = value.trim()
+      if (submission.current?.answer !== answer) {
+        const bytes = crypto.getRandomValues(new Uint8Array(16))
+        const submission_id = Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('')
+        submission.current = { answer, submission_id }
+      }
+      setResult(await submitAnswer(session_id, question.id, submission.current))
     } catch {
       setError('Could not confirm your answer. Please retry.')
     } finally {

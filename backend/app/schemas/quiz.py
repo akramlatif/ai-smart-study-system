@@ -1,4 +1,5 @@
 from typing import Literal
+from uuid import UUID
 from pydantic import BaseModel, Field
 
 
@@ -28,6 +29,7 @@ class QuizFilter(BaseModel):
 
 
 class QuizAnswerRequest(BaseModel):
+    submission_id: UUID | None = None
     answer: str = Field(min_length=1, max_length=2500)
 
 

@@ -15,6 +15,7 @@ from app.schemas.revision import (
     ExamQuestion,
 )
 from app.core.llm import generate_json
+from app.services.source_context import source_context
 
 _PROMPT_PATH = os.path.join(
     os.path.dirname(__file__), "../../prompts/revision_generation.txt"
@@ -51,7 +52,7 @@ async def generate(
         user_parts.append(f"\n[Intermediate Explanation]\n{explanations.intermediate.content}")
         user_parts.append(f"\n[Advanced Explanation]\n{explanations.advanced.content}")
     if source_text:
-        user_parts.append(f"\n[Source Material]\n{source_text[:3000]}")
+        user_parts.append(f"\n[Source Material]\n{source_context(source_text, topic.main_topic)}")
     if session_context:
         user_parts.append(f"\n[Session Context]\n{session_context}")
 

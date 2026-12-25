@@ -52,3 +52,44 @@ async def test_studio_filters_invented_quotes(monkeypatch):
     task = studio.Exercise(mode="Project viva", language="English",
                            material="Our system prevents simultaneous reservations of lab benches.")
     assert (await studio.studio(task, "user"))["quote"] == ""
+
+
+@pytest.mark.asyncio
+async def test_retry_replays_first_grade(monkeypatch):
+    from uuid import uuid4
+    question = SimpleNamespace(correct_answer="4", options=None, topic_id=None,
+                               difficulty="easy", id="q", explanation="Two plus two.")
+    monkeypatch.setattr(quiz, "owned_question", AsyncMock(return_value=question))
+    grade = AsyncMock(return_value=(True, "4"))
+    monkeypatch.setattr(quiz, "grade", grade)
+    create = AsyncMock()
+    monkeypatch.setattr(quiz.AttemptRepository, "create", create)
+    db = AsyncMock()
+    db.get.side_effect = [None, SimpleNamespace(is_correct=True), None]
+    body = quiz.QuizAnswerRequest(answer="4", submission_id=uuid4())
+    first = await quiz.submit_answer("s", "q", body, "u", db)
+    assert await quiz.submit_answer("s", "q", body, "u", db) == first
+    grade.assert_awaited_once()
+    create.assert_awaited_once()
+    assert db.get.await_args.args[1] == create.await_args.kwargs["attempt_id"]
+    body.submission_id = uuid4()
+    await quiz.submit_answer("s", "q", body, "u", db)
+    assert create.await_count == 2
+    assert len({c.kwargs["attempt_id"] for c in create.await_args_list}) == 2
+
+
+@pytest.mark.asyncio
+async def test_finish_reviews_last_answer_without_another_round(monkeypatch):
+    from app.routers import studio
+    from fastapi import HTTPException
+    model = AsyncMock(return_value={"question": "Extra?", "feedback": "Explain costs."})
+    monkeypatch.setattr(studio, "generate_json", model)
+    task = studio.Exercise(mode="Project viva", language="English", material="Notes " * 10,
+                           finish=True, question="Why?")
+    with pytest.raises(HTTPException):
+        await studio.studio(task, "u")
+    model.assert_not_awaited()
+    task.response = "It saves time."
+    result = await studio.studio(task, "u")
+    assert result["question"] == ""
+    assert result["feedback"] == "Explain costs."

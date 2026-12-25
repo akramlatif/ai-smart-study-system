@@ -7,6 +7,7 @@ import os
 from tenacity import retry, stop_after_attempt, wait_exponential
 
 from app.core.llm import generate_json
+from app.services.source_context import source_context
 
 _PLAN_PROMPT_PATH = os.path.join(os.path.dirname(__file__), "../../prompts/tutor_plan_subtopics.txt")
 _TEACH_PROMPT_PATH = os.path.join(os.path.dirname(__file__), "../../prompts/tutor_teach_subtopic.txt")
@@ -35,7 +36,7 @@ async def plan_subtopics(
 
     user_parts = [f"Topic: {topic}"]
     if source_text:
-        user_parts.append(f"\n[Source Material]\n{source_text[:3000]}")
+        user_parts.append(f"\n[Source Material]\n{source_context(source_text)}")
     if session_context:
         user_parts.append(f"\n[Session Context]\n{session_context}")
 
@@ -77,7 +78,7 @@ async def teach_subtopic(
     if previous_subtopics:
         user_parts.append(f"Already taught subtopics: {', '.join(previous_subtopics)}")
     if source_text:
-        user_parts.append(f"\n[Source Material]\n{source_text[:3000]}")
+        user_parts.append(f"\n[Source Material]\n{source_context(source_text, subtopic)}")
     if session_context:
         user_parts.append(f"\n[Session Context]\n{session_context}")
 

@@ -153,3 +153,28 @@ async def test_latest_answer_controls_schedule_and_access(async_session):
     current = await repo.create(**fields)
     assert current.review_interval_days == 6
     assert not await repo.get_due_for_review(user.id)
+
+
+@pytest.mark.asyncio
+async def test_repeated_submission_does_not_advance_review_twice(async_session):
+    from app.models.quiz_question import QuizQuestion
+    from app.routers.quiz import submit_answer
+    from app.schemas.quiz import QuizAnswerRequest
+
+    user = User(email="retry@test.org", name="Student", hashed_password="unused")
+    async_session.add(user)
+    await async_session.flush()
+    session = StudySession(user_id=user.id)
+    async_session.add(session)
+    await async_session.flush()
+    question = QuizQuestion(session_id=session.id, question_type="short_answer",
+                            difficulty="easy", question_text="2+2?", correct_answer="4")
+    async_session.add(question)
+    await async_session.flush()
+    body = QuizAnswerRequest(answer="4", submission_id=uuid.uuid4())
+    for _ in range(2):
+        result = await submit_answer(session.id, question.id, body, user.id, async_session)
+        assert result.is_correct
+    rows = await AttemptRepository(async_session).get_recent_attempts(user.id)
+    assert len(rows) == 1
+    assert rows[0].review_interval_days == 1

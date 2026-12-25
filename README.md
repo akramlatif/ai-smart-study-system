@@ -98,12 +98,14 @@ npm run test:e2e            # E2E tests (Playwright)
 
 ## Practice workflow
 
-1. In Workspace, paste notes or upload a searchable PDF. Word and PowerPoint imports extract text only. The text preview is limited to 10,000 characters. Check OCR and lecture transcripts before using them.
-2. Answer a quiz to record practice history. Dashboard compares the latest response per question, groups it by topic and schedules up to seven days of practice. Dates and study minutes stay in the current browser. Saved questions appear in Library, while Review shows scheduled items.
-3. Use Viva & exams for a project defence, faculty-led interview or past-paper practice in English, Urdu or Roman Urdu. Paste anonymised material and export the record before leaving. Faculty notes stay in the current page. Past-paper prompts are practice exercises, not predictions.
+1. In Workspace, paste notes or upload a searchable PDF. Word and PowerPoint imports extract text only. The text preview is limited to 10,000 characters. Check OCR and lecture transcripts before using them. For long sources the tutor and revision generator sample excerpts across the document, prioritizing topic words where available. This can miss relevant passages. Supply a focused excerpt when exact coverage matters.
+2. Answer a quiz to record practice history. If the connection drops, retry the same answer on the open question. The server counts that submission once. Starting a new practice session creates fresh attempts. Dashboard compares the latest response per question, groups it by topic and schedules up to seven days of practice. Dates and study minutes stay in the current browser. Saved questions appear in Library, while Review shows scheduled items.
+3. Use Viva & exams for a project defence, faculty-led interview or past-paper practice in English, Urdu or Roman Urdu. Paste anonymised material. Choose **Finish and get feedback** to review your final response without starting another round. Download the record before leaving. Faculty notes stay in the current page. Past-paper prompts are practice exercises, not predictions.
 4. Use Revision Hub to download Markdown or print to PDF. Related source excerpts use keyword overlap and preserve PDF page numbers. Check the original before relying on AI output.
 
 ![Practice studio with a simulated booking project](docs/practice-studio.png)
+
+![Final feedback for a simulated sensor queue viva](docs/practice-feedback.png)
 
 ### AI and privacy
 

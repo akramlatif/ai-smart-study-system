@@ -1,4 +1,7 @@
 import json
+from uuid import NAMESPACE_URL, uuid5
+from sqlalchemy.exc import IntegrityError
+from app.models.attempt import QuestionAttempt
 from app.core.llm import generate_json
 from app.schemas.quiz import PracticeQuestion
 from fastapi import APIRouter, Depends, HTTPException, Query
@@ -73,9 +76,9 @@ def normalize(value):
     return " ".join(value.casefold().split()).rstrip(".?!")
 
 
-async def grade(question, answer):
+def answer_key(question):
     expected = question.correct_answer.strip()
-    if not answer.strip() or not expected:
+    if not expected:
         raise HTTPException(422, "An answer and a reference answer are required.")
     if question.options and json.loads(question.options):
         options = json.loads(question.options)
@@ -85,7 +88,16 @@ async def grade(question, answer):
             key = next((o for o in options if o.get("is_correct")), None)
         if key is None:
             raise HTTPException(422, "Question has no usable answer key.")
-        return normalize(answer) in (normalize(key["label"]), normalize(key["text"])), key["label"]
+        return key["label"], key["text"]
+    return expected, None
+
+
+async def grade(question, answer):
+    if not answer.strip():
+        raise HTTPException(422, "An answer is required.")
+    expected, option = answer_key(question)
+    if option is not None:
+        return normalize(answer) in (normalize(expected), normalize(option)), expected
     if normalize(answer) == normalize(expected):
         return True, expected
     if question.question_type in ("short_answer", "fill_blank"):
@@ -110,23 +122,55 @@ async def submit_answer(
     db: AsyncSession = Depends(get_db),
 ):
     question = await owned_question(db, question_id, user_id, session_id)
+    # Scope retries to this learner, question and answer. A fresh practice round
+    # has a fresh submission ID, even if the answer is identical.
+    attempt_id = None
+    if body.submission_id:
+        identity = [user_id, session_id, question_id, str(body.submission_id), body.answer.strip()]
+        attempt_id = str(uuid5(NAMESPACE_URL, json.dumps(identity)))
+
+    async def prior_result():
+        if not attempt_id:
+            return None
+        row = await db.get(QuestionAttempt, attempt_id)
+        if row is None:
+            return None
+        return QuizAnswerResponse(
+            is_correct=row.is_correct,
+            correct_answer=answer_key(question)[0],
+            explanation=question.explanation,
+        )
+
+    previous = await prior_result()
+    if previous:
+        return previous
     is_correct, correct_answer = await grade(question, body.answer)
-    # 3. Write attempt history
-    attempt_repo = AttemptRepository(db)
-    await attempt_repo.create(
-        user_id=user_id,
-        session_id=session_id,
-        topic_id=str(question.topic_id) if question.topic_id else None,
-        source_mode="quiz",
-        difficulty=question.difficulty,
-        is_correct=is_correct,
-        score=1.0 if is_correct else 0.0,
-        quiz_question_id=str(question.id)
-    )
-    await db.commit()
+    try:
+        await AttemptRepository(db).create(
+            user_id=user_id,
+            session_id=session_id,
+            topic_id=str(question.topic_id) if question.topic_id else None,
+            source_mode="quiz",
+            difficulty=question.difficulty,
+            is_correct=is_correct,
+            score=1.0 if is_correct else 0.0,
+            quiz_question_id=str(question.id),
+            attempt_id=attempt_id,
+        )
+        await db.commit()
+    except IntegrityError:
+        await db.rollback()
+        if not attempt_id:
+            raise
+        # A concurrent retry can win the primary-key insert.
+        question = await owned_question(db, question_id, user_id, session_id)
+        previous = await prior_result()
+        if not previous:
+            raise
+        return previous
 
     return QuizAnswerResponse(
         is_correct=is_correct,
         correct_answer=correct_answer,
-        explanation=question.explanation
+        explanation=question.explanation,
     )
