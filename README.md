@@ -110,3 +110,15 @@ npm run test:e2e            # E2E tests (Playwright)
 ### AI and privacy
 
 Text requests can use OpenAI and the configured Gemini fallback. Optional JPG/PNG transcription uses OpenAI vision and MP3/M4A/WAV files use Whisper. Media imports require explicit confirmation and a working OpenAI key. Usage may incur charges. Remove confidential content, get recording permission and use fictional data in public demos. These tools support formative practice only. AI grading can make mistakes.
+
+## Ask questions about your notes
+
+In Workspace, paste notes or upload a document and select **Analyze**. After analysis finishes, ask a follow-up question using terms from your material. Expand **Retrieved passages** under a reply to compare numbered references such as [1] with the original text. Input numbers refer to session interactions. Character positions start at 1 in the extracted text.
+
+![Follow-up chat with a retrieved queue example](docs/chat-retrieval.png)
+
+Follow-up chat uses retrieval-augmented generation (RAG). The backend searches analyzed materials still present in the signed-in user's current session. It ranks overlapping 900-character passages with BM25 and sends up to three matches, the question, the topic and limited recent conversation to the configured AI provider. Retrieval runs locally on the backend and requires no embedding key or vector database.
+
+- Keyword search can miss synonyms. Try exact course terms if no passage matches. The AI can still answer from general knowledge. Check the excerpts because generated references can be wrong.
+- The session retains up to 50 interactions. Sources can disappear when older turns roll off or the session cache expires. Analyze older pasted notes again if they predate this feature.
+- Shortcuts, structured tutoring and quiz generation keep their existing behavior.
