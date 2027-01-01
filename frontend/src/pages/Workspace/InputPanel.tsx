@@ -18,6 +18,7 @@ type ContentTab = 'breakdown' | 'learning' | 'tutor' | 'revision'
 
 export function InputPanel() {
   const [text, setText] = useState('')
+  const [save, setSave] = useState(false)
   const [notice, setNotice] = useState('')
   const [localError, setLocalError] = useState<string | null>(null)
   const [activeTab, setActiveTab] = useState<ContentTab>('breakdown')
@@ -53,12 +54,12 @@ export function InputPanel() {
     setLoading(true)
     try {
       const session = await ensureSession()
-      const result = await analyzeText(session.id, text)
+      const result = await analyzeText(session.id, text, save)
       if (result.response_type === 'clarification') {
         setNotice(result.message || 'Please provide more context.')
         return
       }
-      setNotice('')
+      setNotice(save ? 'Saved to Library.' : '')
       if (result.topic) addTopic(result.topic)
       if (result.explanations) addExplanations(result.explanations)
       if (result.quiz_questions) addQuizQuestions(result.quiz_questions)
@@ -100,12 +101,12 @@ export function InputPanel() {
     setLoading(true)
     try {
       const session = await ensureSession()
-      const result = await analyzeFile(session.id, file)
+      const result = await analyzeFile(session.id, file, save)
       if (result.response_type === 'clarification') {
         setNotice(result.message || 'Please provide more context.')
         return
       }
-      setNotice('')
+      setNotice(save ? 'Saved to Library.' : '')
       if (result.topic) addTopic(result.topic)
       if (result.explanations) addExplanations(result.explanations)
       if (result.quiz_questions) addQuizQuestions(result.quiz_questions)
@@ -123,6 +124,10 @@ export function InputPanel() {
 
   return (
     <div className="flex flex-col h-full p-6 overflow-y-auto bg-white dark:bg-slate-950 transition-colors">
+      <label className="mb-3 flex items-center gap-2 text-sm text-slate-700 dark:text-slate-200">
+        <input type="checkbox" disabled={isLoading} checked={save} onChange={e => setSave(e.target.checked)}/>
+        Save to Library ? Keep extracted text after this session
+      </label>
       <InputSourceHeader
         onFileSelect={handleFileSelect}
       />
