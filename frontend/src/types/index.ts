@@ -45,6 +45,8 @@ export interface ExplanationSet {
 
 export interface Passage {
   source: number
+  page?: number | null
+  title?: string | null
   start: number
   text: string
 }

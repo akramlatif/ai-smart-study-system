@@ -18,10 +18,10 @@ export function AIMessage({ content, sources }: AIMessageProps) {
             <summary className="cursor-pointer font-medium text-indigo-700 dark:text-indigo-300">
               Retrieved passages ({sources.length})
             </summary>
-            {sources.map(({ source, start, text }, i) => (
+            {sources.map(({ source, start, text, page, title }, i) => (
               <div key={i} className="mt-3 rounded-xl bg-white p-3 dark:bg-slate-900">
                 <p className="mb-1 text-xs font-semibold text-indigo-700 dark:text-indigo-300">
-                  [{i + 1}] Input {source} &middot; Character {start + 1}
+                  [{i + 1}] {title || `Input ${source}`}{page && ` / Page ${page}`} &middot; Character {start + 1}
                 </p>
                 <blockquote dir="auto" className="max-h-48 overflow-auto whitespace-pre-wrap [overflow-wrap:anywhere] text-gray-700 dark:text-slate-200">
                   {text}

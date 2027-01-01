@@ -8,6 +8,8 @@ from app.schemas.quiz import QuizQuestion
 
 class Passage(BaseModel):
     source: int
+    page: int | None = None
+    title: str | None = None
     start: int
     text: str
 
@@ -19,6 +21,7 @@ class Interaction(BaseModel):
     input_type: Literal["text", "pdf", "file", "url", "shortcut"]
     timestamp: datetime
     material: bool = False
+    page_lengths: list[int] = []
     sources: list[Passage] = []
 
 

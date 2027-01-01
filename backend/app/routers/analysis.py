@@ -157,6 +157,7 @@ async def _run_pipeline(
         role="user",
         content=text,
         input_type=input_type,
+        page_lengths=[len(page) for page in pages or []],
         material=input_type != "shortcut",
         timestamp=now,
     )

@@ -33,3 +33,10 @@ def test_ignores_chat_history_and_unmatched_questions():
 def test_boundary_and_unicode():
     term = "\u0645\u0634\u0642"
     assert term in retrieve([note("x " * 449 + term)], term)[0].text
+
+
+def test_pdf_pages_keep_blank_pages_and_local_offsets():
+    pages = ["first", "", "other " * 160 + "queue"]
+    hit, = retrieve([note(chr(10).join(pages), page_lengths=list(map(len, pages)))], "queue")
+    assert hit.page == 3 and hit.start == 750
+    assert hit.text == pages[2][750:]
