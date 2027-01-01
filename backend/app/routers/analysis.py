@@ -1,5 +1,6 @@
 import json
 from app.services.retrieval import retrieve
+from app.services.knowledge import save
 from app.schemas.quiz import PracticeQuestion
 from app.core.llm import generate_json
 from typing import AsyncGenerator, Any
@@ -193,6 +194,7 @@ async def analyze(
     input_type: str = Form("text"),
     content: str | None = Form(None),
     url: str | None = Form(None),
+    save_material: bool = Form(False),
     file: UploadFile | None = File(None),
     user_id: str = Depends(get_current_user_id),
     db: AsyncSession = Depends(get_db),
@@ -241,6 +243,10 @@ async def analyze(
         input_type = "text"
     else:
         raise HTTPException(status_code=422, detail="No input provided.")
+
+    if save_material is True:
+        title = file.filename if file and file.filename else text.splitlines()[0][:90]
+        await save(db, user_id, title, text, pages)
 
     return await _run_pipeline(
         pages=pages,
