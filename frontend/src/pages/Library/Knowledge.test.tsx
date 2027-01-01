@@ -22,6 +22,6 @@ it('submits checked documents and displays page evidence after practice', async 
   fireEvent.click(await screen.findByText('Wall'))
   expect(api.post).toHaveBeenCalledWith('/knowledge/study', { ids: ['a', 'b'], query: '', mode: 'exam' })
   expect(screen.getByText('Score 1 / 1')).toBeVisible()
-  expect(screen.getByText(/Slides .* Page 4/)).toBeVisible()
+  expect(screen.getByText(/Slides .* Page 4 \u00b7 Character 1/)).toBeVisible()
   expect(screen.getByText('Read page four')).toBeVisible()
 })

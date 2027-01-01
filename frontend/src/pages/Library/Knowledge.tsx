@@ -22,7 +22,7 @@ function Practice({ result }: { result: Result }) {
   const q = questions[i]
   const score = questions.filter((item, n) => item.correct === answers[n]).length
   return <div className="space-y-3">
-    {result.weak?.map(w => <p key={w.topic} className="text-sm">Recent practice in {w.topic} ? {w.correct}/{w.total} correct</p>)}
+    {result.weak?.map(w => <p key={w.topic} className="text-sm">Recent practice in {w.topic} &middot; {w.correct}/{w.total} correct</p>)}
     {q ? <>
       <p className="text-sm text-indigo-600 dark:text-indigo-300">Question {i + 1} of {questions.length}</p>
       <h3 className="font-semibold">{q.question}</h3>
@@ -32,7 +32,7 @@ function Practice({ result }: { result: Result }) {
       <h3 className="text-xl font-bold">Score {score} / {questions.length}</h3>
       {result.plan && <p className="whitespace-pre-wrap">{result.plan}</p>}
       {questions.map((item, n) => <div key={n} className="border-l-2 border-indigo-400 pl-3 text-sm">
-        <strong>{answers[n] === item.correct ? 'Correct' : 'Review'} ? {item.question}</strong>
+        <strong>{answers[n] === item.correct ? 'Correct' : 'Review'} &middot; {item.question}</strong>
         <p>Your answer was {item.choices[answers[n]]}. Correct answer is {item.choices[item.correct]}.</p>
         <p>{item.explanation} <a className="text-indigo-600 dark:text-indigo-300" href={'#passage-' + item.source}>[{item.source}]</a></p>
       </div>)}
@@ -93,7 +93,7 @@ export function Knowledge() {
       {!items && !error && <p role="status">Loading materials...</p>}
       {items?.length === 0 && <p className="mt-3 text-sm">Choose Save to Library in Workspace before analyzing notes or uploading a PDF.</p>}
       {!!items?.length && <fieldset disabled={busy} className="mt-3 space-y-3">
-        <legend className="text-sm text-slate-500 dark:text-slate-400">Select up to 10 documents ? {selected.length} selected</legend>
+        <legend className="text-sm text-slate-500 dark:text-slate-400">Select up to 10 documents &middot; {selected.length} selected</legend>
         <div className="max-h-64 overflow-auto">
           {items.map(item => <div key={item.id} className="flex flex-wrap items-center gap-3 border-b py-3 dark:border-slate-700">
             <label className="flex min-w-0 flex-1 items-center gap-2 text-sm">
@@ -132,12 +132,12 @@ export function Knowledge() {
       {error && <p role="alert" className="mt-3 text-sm text-red-600">{error}</p>}
     </div>
     {result && <div className={panel + ' space-y-4 break-words'}>
-      <p className="text-sm font-semibold">{result.focus} ? {result.mode === 'keyword-fallback' ? 'Embeddings unavailable, using keywords' : result.mode}</p>
+      <p className="text-sm font-semibold">{result.focus} &middot; {result.mode === 'keyword-fallback' ? 'Embeddings unavailable, using keywords' : result.mode}</p>
       {!result.sources.length && <p>No matching passages. Try a term from the selected materials.</p>}
       {result.message && <p className="whitespace-pre-wrap">{result.message}</p>}
       {result.questions && <Practice result={result}/>}
       {result.sources.map((hit, i) => <div key={i} id={'passage-' + (i + 1)} className="rounded-xl bg-slate-50 p-4 text-sm dark:bg-slate-800">
-        <strong className="text-indigo-600 dark:text-indigo-300">[{i + 1}] {hit.title}{hit.page && ' / Page ' + hit.page} ? Character {hit.start + 1}</strong>
+        <strong className="text-indigo-600 dark:text-indigo-300">[{i + 1}] {hit.title}{hit.page && ' / Page ' + hit.page} &middot; Character {hit.start + 1}</strong>
         <blockquote dir="auto" className="mt-2 whitespace-pre-wrap">{hit.text}</blockquote>
       </div>)}
     </div>}

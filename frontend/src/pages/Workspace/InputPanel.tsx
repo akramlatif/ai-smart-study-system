@@ -126,7 +126,7 @@ export function InputPanel() {
     <div className="flex flex-col h-full p-6 overflow-y-auto bg-white dark:bg-slate-950 transition-colors">
       <label className="mb-3 flex items-center gap-2 text-sm text-slate-700 dark:text-slate-200">
         <input type="checkbox" disabled={isLoading} checked={save} onChange={e => setSave(e.target.checked)}/>
-        Save to Library ? Keep extracted text after this session
+        Save to Library &middot; Keep extracted text after this session
       </label>
       <InputSourceHeader
         onFileSelect={handleFileSelect}
