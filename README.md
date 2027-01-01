@@ -111,6 +111,24 @@ npm run test:e2e            # E2E tests (Playwright)
 
 Text requests can use OpenAI and the configured Gemini fallback. Optional JPG/PNG transcription uses OpenAI vision and MP3/M4A/WAV files use Whisper. Media imports require explicit confirmation and a working OpenAI key. Usage may incur charges. Remove confidential content, get recording permission and use fictional data in public demos. These tools support formative practice only. AI grading can make mistakes.
 
+## Study dashboard and personal library
+
+![Dashboard with sample progress](docs/dashboard-study.png)
+
+[Phone layout](docs/dashboard-phone.png) | [Exam practice example](docs/library-exam.png)
+
+1. In Workspace, select **Save to Library** before analyzing text or choosing a PDF. The library retains extracted text in overlapping passages, independent of session expiration. The original file is not stored in the library. Leave the box clear for session-only study.
+2. In Library, select up to 10 materials. Search by keyword or choose **Enable semantic** on a document. This sends that document's passages to OpenAI for embedding. Searches involving indexed materials send the query to OpenAI too. Charges may apply. Keyword search remains available if the embedding service fails.
+3. Choose **Ask AI**, **Quick quiz** (three questions) or **Exam prep** (five questions and a revision plan). These tools send the query and retrieved text to the configured AI provider. Exam prep also supplies up to three weak topics and their aggregate scores from regular quiz history. Leave the topic blank to use the weakest one, or enter a topic when starting out.
+4. Compare answers with the excerpts. PDF references count pages from 1, including blank pages. Character positions are relative to each page. AI answers and references can be wrong. Library practice is self-assessment. Scores reset on leaving the page and do not change regular quiz history.
+5. The trash button removes the saved passages and vectors for that document. Previously created session content and practice records remain separate.
+
+### Library setup
+
+From the backend directory, install `requirements.txt` in the project environment and run `python -m alembic upgrade head`. Alembic uses the application's DATABASE_URL. SQLite is the default. For PostgreSQL use a postgresql+asyncpg URL and a pgvector-enabled server. Both Compose files use PostgreSQL 16 with pgvector. The migration creates the vector extension, so have a database administrator enable it first if the migration role lacks permission.
+
+Set OPENAI_API_KEY in the backend environment to use semantic indexing. The model is text-embedding-3-small with 512 dimensions. PostgreSQL computes cosine distance using pgvector. SQLite uses JSON vectors and NumPy. Search merges semantic and keyword rankings and returns up to six distinct excerpts. Saved materials are limited to 500 passages each. Split longer documents before saving.
+
 ## Ask questions about your notes
 
 In Workspace, paste notes or upload a document and select **Analyze**. After analysis finishes, ask a follow-up question using terms from your material. Expand **Retrieved passages** under a reply to compare numbered references such as [1] with the original text. Input numbers refer to session interactions. Character positions start at 1 in the extracted text.
