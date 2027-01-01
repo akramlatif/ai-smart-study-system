@@ -43,7 +43,14 @@ export interface ExplanationSet {
   advanced: ExplanationContent
 }
 
+export interface Passage {
+  source: number
+  start: number
+  text: string
+}
+
 export interface Interaction {
+  sources?: Passage[]
   index: number
   role: 'user' | 'assistant'
   content: string
@@ -82,6 +89,7 @@ export interface AnalyzeResponse {
 }
 
 export interface ChatResponse {
+  sources?: Passage[]
   session_id: string
   response_type: 'explanation' | 'quiz' | 'clarification' | 'summary'
   topic?: TopicAnalysis

@@ -32,7 +32,7 @@ export function MessageList({ interactions, isLoading = false }: MessageListProp
         interaction.role === 'user' ? (
           <UserMessage key={i} content={interaction.content} />
         ) : (
-          <AIMessage key={i} content={interaction.content} />
+          <AIMessage sources={interaction.sources} key={i} content={interaction.content} />
         )
       )}
       {isLoading && <LoadingIndicator />}

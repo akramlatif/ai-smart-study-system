@@ -37,6 +37,7 @@ export function ChatPanel() {
         index: interactions.length + 2,
         role: 'assistant' as const,
         content: aiContent,
+        sources: result.sources,
         input_type: 'text' as const,
         timestamp: new Date().toISOString(),
       }
