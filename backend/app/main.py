@@ -5,7 +5,7 @@ import asyncio
 from app.core.config import settings
 from app.core.redis import close_redis
 from app.core.rate_limit import RateLimitMiddleware
-from app.routers import auth, sessions, analysis, quiz, documents, dashboard, learning_modes, tutor, progress, profile, review, studio
+from app.routers import knowledge, auth, sessions, analysis, quiz, documents, dashboard, learning_modes, tutor, progress, profile, review, studio
 
 
 @asynccontextmanager
@@ -46,6 +46,7 @@ async def health_check():
 
 
 # Routers
+app.include_router(knowledge.router, prefix="/api/v1")
 app.include_router(auth.router, prefix="/api/v1")
 app.include_router(sessions.router, prefix="/api/v1")
 app.include_router(analysis.router, prefix="/api/v1")
