@@ -3,6 +3,8 @@ uvicorn[standard]==0.29.0
 sqlalchemy==2.0.30
 alembic==1.13.1
 aiosqlite==0.20.0
+asyncpg==0.30.0
+pgvector==0.3.6
 pydantic==2.7.1
 pydantic-settings==2.2.1
 python-jose[cryptography]==3.3.0
