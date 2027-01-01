@@ -15,21 +15,21 @@ const navItems = [
 
 export function NavMenu() {
   return (
-    <nav className="flex overflow-x-auto md:flex-col gap-1 px-3 whitespace-nowrap">
+    <nav className="grid grid-cols-4 md:flex md:flex-col gap-1 px-2 md:px-3">
       {navItems.map(({ to, label, icon: Icon }) => (
         <NavLink
           key={to}
           to={to}
           className={({ isActive }) =>
             clsx(
-              'flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors',
+              'flex items-center justify-center md:justify-start gap-3 px-1 md:px-3 py-2.5 rounded-lg text-xs md:text-sm font-medium transition-colors',
               isActive
                 ? 'bg-primary-600 text-white'
                 : 'text-gray-600 dark:text-slate-400 hover:bg-gray-100 dark:hover:bg-slate-800 hover:text-gray-900 dark:hover:text-slate-200'
             )
           }
         >
-          <Icon className="h-4 w-4 flex-shrink-0" />
+          <Icon className="hidden md:block h-4 w-4 flex-shrink-0" />
           {label}
         </NavLink>
       ))}
