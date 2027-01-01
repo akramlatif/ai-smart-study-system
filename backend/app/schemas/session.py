@@ -6,12 +6,20 @@ from app.schemas.explanation import ExplanationSet
 from app.schemas.quiz import QuizQuestion
 
 
+class Passage(BaseModel):
+    source: int
+    start: int
+    text: str
+
+
 class Interaction(BaseModel):
     index: int  # 1-based, max 50
     role: Literal["user", "assistant"]
     content: str
     input_type: Literal["text", "pdf", "file", "url", "shortcut"]
     timestamp: datetime
+    material: bool = False
+    sources: list[Passage] = []
 
 
 class StudySession(BaseModel):
