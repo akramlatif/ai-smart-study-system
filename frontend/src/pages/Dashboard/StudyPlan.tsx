@@ -21,7 +21,7 @@ export function StudyPlan() {
   const start = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate())
   const days = exam ? Math.round((Date.parse(exam) - start) / 86400000) : 3
   return (
-    <section className="mb-5 rounded-2xl bg-white dark:bg-slate-900 dark:text-white p-5 space-y-4">
+    <section className="border border-slate-100 dark:border-slate-800 shadow-sm mb-5 rounded-2xl bg-white dark:bg-slate-900 dark:text-white p-5 space-y-4">
       <h2 className="font-bold text-xl">Your study plan</h2>
       <p className="text-sm">Practice accuracy uses your latest answer to each distinct quiz question.</p>
       {error ? <p role="alert">Could not load results.</p> : !topics ? <p>Loading…</p>
@@ -31,7 +31,7 @@ export function StudyPlan() {
             <div className="flex justify-between gap-2 text-sm">
               <strong>{t.topic}</strong><span>{t.correct} / {t.total} correct</span>
             </div>
-            <progress className="w-full accent-teal-600" value={t.correct} max={t.total} />
+            <progress aria-label={t.topic} className="h-2 w-full overflow-hidden rounded-full accent-indigo-600 [&::-webkit-progress-bar]:bg-slate-100 dark:[&::-webkit-progress-bar]:bg-slate-700 [&::-webkit-progress-value]:rounded-full [&::-webkit-progress-value]:bg-indigo-500" value={t.correct} max={t.total} />
           </div>)}
           <div className="flex flex-wrap gap-4 text-sm">
             <label>Exam date<input type="date" value={exam} className="block border rounded-lg p-2 dark:bg-slate-800"

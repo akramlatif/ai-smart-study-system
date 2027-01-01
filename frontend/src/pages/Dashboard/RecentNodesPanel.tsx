@@ -18,9 +18,9 @@ export function RecentNodesPanel() {
 
   return (
     <Card className="p-5 mb-6">
-      <h2 className="font-semibold text-gray-900 mb-4">Recent Sessions</h2>
+      <h2 className="font-semibold text-gray-900 dark:text-slate-100 mb-4">Recent Sessions</h2>
       {sessions.length === 0 ? (
-        <p className="text-sm text-gray-400">No sessions yet. Start studying!</p>
+        <p className="text-sm text-gray-500 dark:text-slate-400">No sessions yet. Start studying!</p>
       ) : (
         <div className="flex flex-col gap-3">
           {sessions.map((session) => (
@@ -29,10 +29,10 @@ export function RecentNodesPanel() {
                 <BookOpen className="h-4 w-4 text-primary-600" />
               </div>
               <div className="flex-1 min-w-0">
-                <p className="text-sm font-medium text-gray-800 truncate">
+                <p className="text-sm font-medium text-gray-800 dark:text-slate-200 truncate">
                   Session #{session.id.slice(0, 8)}
                 </p>
-                <div className="flex items-center gap-2 text-xs text-gray-400">
+                <div className="flex items-center gap-2 text-xs text-gray-500 dark:text-slate-400">
                   <Clock className="h-3 w-3" />
                   <span>{formatDistanceToNow(new Date(session.created_at), { addSuffix: true })}</span>
                   <span>·</span>

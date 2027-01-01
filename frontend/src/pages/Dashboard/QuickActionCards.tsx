@@ -1,48 +1,20 @@
-import React from 'react'
-import { useNavigate } from 'react-router-dom'
-import { BookOpen, Zap } from 'lucide-react'
-import { Card } from '../../components/ui/Card'
+import { ArrowUpRight, BookOpen, Library, Zap } from 'lucide-react'
+import { Link } from 'react-router-dom'
+
+const actions = [
+  { to: '/workspace', name: 'Study notes', detail: 'Analyze a file or paste text', Icon: BookOpen, tint: 'text-indigo-700 bg-indigo-100' },
+  { to: '/library', name: 'Search library', detail: 'Find answers across documents', Icon: Library, tint: 'text-teal-700 bg-teal-100' },
+  { to: '/quiz', name: 'Take a quiz', detail: 'Practice your current topic', Icon: Zap, tint: 'text-orange-700 bg-orange-100' },
+]
 
 export function QuickActionCards() {
-  const navigate = useNavigate()
-
-  return (
-    <div className="grid grid-cols-2 gap-4 mb-6">
-      <Card
-        className="p-5 cursor-pointer hover:border-primary-200 dark:hover:border-primary-800 transition-colors"
-        onClick={() => navigate('/workspace')}
-      >
-        <div className="flex items-center gap-3 mb-3">
-          <div className="h-10 w-10 bg-primary-100 dark:bg-primary-900/30 rounded-lg flex items-center justify-center">
-            <BookOpen className="h-5 w-5 text-primary-600 dark:text-primary-400" />
-          </div>
-          <div>
-            <h3 className="font-semibold text-gray-900 dark:text-slate-100 text-sm">Deep Dive</h3>
-            <p className="text-xs text-gray-500 dark:text-slate-400">Resume last session</p>
-          </div>
-        </div>
-        <p className="text-xs text-gray-400 dark:text-slate-500">
-          Continue where you left off with full context preserved.
-        </p>
-      </Card>
-
-      <Card
-        className="p-5 cursor-pointer hover:border-cyan-200 dark:hover:border-cyan-800 transition-colors"
-        onClick={() => navigate('/quiz')}
-      >
-        <div className="flex items-center gap-3 mb-3">
-          <div className="h-10 w-10 bg-cyan-100 dark:bg-cyan-900/30 rounded-lg flex items-center justify-center">
-            <Zap className="h-5 w-5 text-cyan-600 dark:text-cyan-400" />
-          </div>
-          <div>
-            <h3 className="font-semibold text-gray-900 dark:text-slate-100 text-sm">Quick Quiz</h3>
-            <p className="text-xs text-gray-500 dark:text-slate-400">Jump to quiz</p>
-          </div>
-        </div>
-        <p className="text-xs text-gray-400 dark:text-slate-500">
-          Test your knowledge with questions from your last session.
-        </p>
-      </Card>
-    </div>
-  )
+  return <nav aria-label="Study shortcuts" className="mb-6 grid gap-3 lg:grid-cols-3">
+    {actions.map(({ to, name, detail, Icon, tint }) =>
+      <Link key={to} to={to} className="group flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4 transition hover:border-indigo-400 hover:shadow-sm dark:border-slate-800 dark:bg-slate-900">
+        <span className={'rounded-xl p-2.5 ' + tint}><Icon size={20}/></span>
+        <div><h2 className="text-sm font-bold">{name}</h2>
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{detail}</p></div>
+        <ArrowUpRight className="ml-auto shrink-0 text-slate-400 group-hover:text-indigo-500" size={17}/>
+      </Link>)}
+  </nav>
 }

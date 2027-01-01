@@ -20,15 +20,15 @@ export function SynthesisSuggestionsPanel() {
     <Card className="p-5">
       <div className="flex items-center gap-2 mb-4">
         <Lightbulb className="h-4 w-4 text-primary-600" />
-        <h2 className="font-semibold text-gray-900">AI Suggestions</h2>
+        <h2 className="font-semibold text-gray-900 dark:text-slate-100">AI Suggestions</h2>
       </div>
       {suggestions.length === 0 ? (
-        <p className="text-sm text-gray-400">Study more topics to get personalized suggestions.</p>
+        <p className="text-sm text-gray-500 dark:text-slate-400">Study more topics to get personalized suggestions.</p>
       ) : (
         <div className="flex flex-col gap-3">
           {suggestions.map((s, i) => (
             <div key={i} className="flex items-center justify-between gap-2">
-              <p className="text-sm text-gray-700 truncate">{s.topic}</p>
+              <p className="text-sm text-gray-700 dark:text-slate-200 truncate">{s.topic}</p>
               <Badge variant={s.relevance_tag === 'high_relevance' ? 'high-relevance' : 'review-needed'}>
                 {s.relevance_tag === 'high_relevance' ? 'High Relevance' : 'Review Needed'}
               </Badge>
